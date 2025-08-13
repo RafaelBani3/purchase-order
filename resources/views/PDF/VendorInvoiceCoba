@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - {{ $purchaseOrder->Kode_PO }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <h2>Invoice</h2>
+    <p><strong>PO Code:</strong> {{ $purchaseOrder->Kode_PO }}</p>
+    <p><strong>Date Created:</strong> {{ $purchaseOrder->Tanggal_PO_Dibuat }}</p>
+    <p><strong>Company Address:</strong> {{ $purchaseOrder->Alamat_Perusahaan }}</p>
+    <p><strong>Project Name:</strong> {{ $purchaseOrder->Project_Name }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Item Name</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Total Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($purchaseOrder->details as $index => $detail)
+            <tr>
+                <td class="text-center">{{ $index + 1 }}</td>
+                <td>{{ $detail->Nama_Barang }}</td>
+                <td class="text-center">{{ $detail->Jumlah_Barang }}</td>
+                <td class="text-center">{{ $detail->masterBarang->Satuan }}</td>
+                <td class="text-right">Rp {{ number_format($detail->Total_Harga, 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+            <tr>
+                <td colspan="4" class="text-right"><strong>Sub Total:</strong></td>
+                <td class="text-right">Rp {{ number_format($purchaseOrder->details->sum('Total_Harga'), 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right"><strong>Discount:</strong></td>
+                <td class="text-right">Rp {{ number_format($purchaseOrder->Discount, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right"><strong>VAT:</strong></td>
+                <td class="text-right">Rp {{ number_format($purchaseOrder->VAT, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right"><strong>Shipping Cost:</strong></td>
+                <td class="text-right">Rp {{ number_format($purchaseOrder->Shipping_Cost, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right"><strong>Grand Total:</strong></td>
+                <td class="text-right">Rp {{ number_format($purchaseOrder->Grand_Total, 0, ',', '.') }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p><em>Thank you for your business!</em></p>
+</body>
+</html>

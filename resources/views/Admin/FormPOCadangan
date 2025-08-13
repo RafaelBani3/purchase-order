@@ -1,0 +1,240 @@
+<form id="purchaseOrderForm" action="{{ route('purchase-order.store') }}" method="POST">
+                        @csrf
+                        <!-- Header Information -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mt-3">PO Information</h5>
+                            </div>
+                            <div class="card-body">
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="Kode_PR">Purchase Request Code</label>
+                                        <input type="text" class="form-control" id="Kode_PR" name="Kode_PR"
+                                        value  ="{{ optional($rfqDetails->first())->rfq->Kode_PR ?? '' }}" readonly>
+
+                                        <input type="hidden" class="form-control" id="Kode_RFQ" name="Kode_RFQ"
+                                        value  ="{{ optional($rfqDetails->first())->rfq->Kode_RFQ ?? '' }}" readonly>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="Nama_Vendor">Vendor Name</label>
+                                        <input type="text" class="form-control" name="Nama_Vendor" value="{{ $namaVendor }}" readonly>
+                                        <input type="hidden" class="form-control" name="Kode_Vendor" value="{{ $kodeVendor }}" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="Tanggal_PO_Dibuat">PO Date</label>
+                                        <input type="date" class="form-control" id="Tanggal_PO_Dibuat" name="Tanggal_PO_Dibuat" value="{{ now()->format('Y-m-d') }}" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Tanggal_Diperlukan">Required Date</label>
+                                        <input type="date" class="form-control" id="Tanggal_Diperlukan" name="Tanggal_Diperlukan" 
+                                        value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->Tanggal_Diperlukan ?? '' }}"  required readonly>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="Project_Name">Project Name</label>
+                                        <input type="text" class="form-control" id="Project_Name" name="Project_Name" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->Project_Name ?? '' }}" required readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Alamat_Perusahaan">Alamat Perusahaan</label>
+                                        <input type="text" class="form-control" id="Alamat_Perusahaan" name="Alamat_Perusahaan" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->Alamat_Perusahan ?? '' }}" required readonly>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="Term_Of_Payment">Term of Payment</label>
+                                        <input type="text" class="form-control" id="Term_Of_Payment" name="Term_Of_Payment" 
+                                               value="{{ optional($rfqDetails->first()->rfq)->Term_Of_Payment ?? '' }}" placeholder="e.g., 30 Days">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Shipping_Date">Expected Shipping Date</label>
+                                        <input type="date" class="form-control" id="Shipping_Date" name="Shipping_Date" 
+                                               value="{{ optional($rfqDetails->first()->rfq)->Shipping_Date ?? '' }}" required readonly>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="Tujuan_PO">Tujuan PO</label>
+                                        <input type="text" class="form-control" id="Tujuan_PO" name="Tujuan_PO" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->Tujuan_PR ?? '' }}" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Request_By">Request By</label>
+                                        <input type="text" class="form-control" id="Request_By" name="Request_By" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->dataKaryawan->Nama_Karyawan ?? '' }}" readonly>
+                                        <input type="hidden" class="form-control" id="Kode_Karyawan" name="Kode_Karyawan" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->dataKaryawan->Kode_Karyawan ?? '' }}" readonly>
+                                        <input type="hidden" class="form-control" id="Departement" name="Departement" 
+                                               value="{{ optional($rfqDetails->first()->rfq->purchaseRequest)->dataKaryawan->Departement ?? '' }}" readonly>
+                                    
+                                    </div>
+                                 
+                                </div>
+                            </div>
+                        </div>
+            
+                        <!-- Item Details -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mt-3">Item Details</h5>
+                            </div>
+                            <div class="card-body">
+
+                                {{-- menampilkan data RFQ VENDOR --}}
+                                <table class="table table-bordered table-hover align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th class="text-center" style="width: 5%;">No</th>
+                                            {{-- <th class="text-center" style="width: 5%;">Kode barang</th> --}}
+                                            <th class="text-center" style="width: 10%;">Item Name</th>
+                                            <th class="text-center" style="width: 10%;">Brand</th>
+                                            <th class="text-center" style="width: 13%;">Item Specifications</th>
+                                            <th class="text-center" style="width: 5%;">Quantity</th>
+                                            <th class="text-center" style="width: 12%;">Price</th>
+                                            <th class="text-center" style="width: 12%;">Total Price</th>
+                                            <th class="text-center" style="width: 5%;">Warranty</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody>
+                                        @php
+                                            $distinctItems = $rfqDetails->unique(function ($item) {
+                                                return $item->rfqVendor->Kode_Vendor . '-' . $item->rfqVendor->rfqVendorDetails->pluck('Kode_RFQ_Vendor_details')->join('-');
+                                            });
+                                            $groupedItems = $rfqDetails->groupBy('Kode_Barang');
+                                        @endphp
+                                        @foreach ($distinctItems as $index => $rfqDetail)
+                                            @php
+                                                $rfqVendor = $rfqDetail->rfqVendor;
+                                                $vendorDetails = $rfqVendor ? $rfqVendor->rfqVendorDetails->unique('Kode_RFQ_Vendor_details') : [];
+                                            @endphp
+                                            @foreach ($vendorDetails as $detailIndex => $detail)
+                                                <tr>
+                                                    <td class="text-center">{{ ($index + 1) . '.' . ($detailIndex + 1) }}</td>
+                                    
+                                                    <!-- Kode_Barang -->
+                                                
+                                                        <input type="hidden" class="form-control text-center" name="items[{{ $index }}][details][{{ $detailIndex }}][Kode_Barang]" value="{{ $detail->Kode_Barang }}" readonly>
+                                                        <input type="hidden" name="items[{{ $index }}][details][{{ $detailIndex }}][Kode_Barang_hidden]" value="{{ $detail->Kode_Barang }}">
+                                                    
+                                                    <!-- Nama_Barang -->
+                                                    <td>
+                                                        <textarea class="form-control" name="items[{{ $index }}][details][{{ $detailIndex }}][Nama_Barang]" readonly>{{ $detail->Nama_Barang }}</textarea>
+                                                    </td>
+                                                    
+                                                    <!-- Brand -->
+                                                    <td>
+                                                        <textarea class="form-control" name="items[{{ $index }}][details][{{ $detailIndex }}][Brand]" readonly>{{ $detail->Brand }}</textarea>
+                                                    </td>
+                                                    
+                                                    <!-- Deskripsi_Barang -->
+                                                    <td>
+                                                        <textarea class="form-control" name="items[{{ $index }}][details][{{ $detailIndex }}][Deskripsi_Barang]" readonly style="height: 150px">{{ $detail->catatan_barang }}</textarea>
+                                                    </td>
+                                    
+                                                    <!-- Jumlah_Barang -->
+                                                    <td class="text-center">
+                                                        {{-- <input type="number" class="form-control text-center" name="items[{{ $index }}][details][{{ $detailIndex }}][Jumlah_Barang]" value="{{ $detail->Jumlah_Barang }}" readonly> --}}
+                                                        <input type="number" class="form-control text-center" name="items[{{ $index }}][details][{{ $detailIndex }}][Jumlah_Barang]" value="{{ $detail->Jumlah_Barang }}" readonly>
+                                                        <input type="hidden" name="items[{{ $index }}][details][{{ $detailIndex }}][Jumlah_Barang_hidden]" value="{{ $detail->Jumlah_Barang }}">
+
+                                                    </td>
+                                    
+                                                    <!-- Harga_Barang -->
+                                                    <td class="text-center">
+                                                        {{-- <input type="text" class="form-control text-end" name="items[{{ $index }}][details][{{ $detailIndex }}][Harga_Barang]" value="{{ number_format($detail->Harga_Barang, 0, ',', '.') }}" readonly> --}}
+                                                        <input type="text" class="form-control text-end" name="items[{{ $index }}][details][{{ $detailIndex }}][Harga_Barang]" value="{{ $detail->Harga_Barang }}" readonly>
+                                                        <input type="hidden" name="items[{{ $index }}][details][{{ $detailIndex }}][Harga_Barang_hidden]" value="{{ $detail->Harga_Barang }}">
+                                                    </td>
+                                    
+                                                    <!-- Total_Harga -->
+                                                    <td class="text-center">
+                                                        <input type="text" class="form-control text-end total-price" name="items[{{ $index }}][details][{{ $detailIndex }}][Total_Harga]" value="{{ number_format($detail->Total_Harga, 0, ',', '.') }}" readonly>
+                                                    </td>
+                                    
+                                                    <!-- Garansi -->
+                                                    <td class="text-center">
+                                                        <input type="text" class="form-control text-center" name="items[{{ $index }}][details][{{ $detailIndex }}][Garansi]" value="{{ $detail->Garansi }}" readonly>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @endforeach
+                                    </tbody>
+                                    
+                                </table> 
+                        
+                                <!-- Discount, VAT, and SubTotal -->
+                                <div class="row mb-3 mt-3">
+                                    <div class="col-md-12 mt-2">
+                                        <label for="subtotal" class="form-label"><strong>SubTotal:</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="text" class="form-control form-control-sm" id="subtotal" name="SubTotal" readonly>
+                                        </div>
+                                    </div>
+
+                                    <!-- Input Persentase Discount -->
+                                    <div class="col-md-6 mt-2">
+                                        <label for="discount_percent" class="form-label"><strong>Discount (%)</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">%</span>
+                                            
+                                            <input type="number" class="form-control form-control-sm" id="discount_percent" name="Discount_Percent" step="0.01" oninput="calculate()" 
+                                            value="{{ $rfqVendor->Discount_Percentage }}" readonly>
+                                        </div>
+                                    </div>
+
+                                    <!-- Total Discount dalam Angka -->
+                                    <div class="col-md-6 mt-2">
+                                        <label for="discount_amount" class="form-label"><strong>Total Discount (Rp)</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="text" class="form-control form-control-sm" id="discount_amount" name="Discount_Amount" 
+                                            readonly>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 mt-2">
+                                        <label for="vat" class="form-label"><strong>VAT (12%):</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="text" class="form-control form-control-sm" id="vat" name="VAT" readonly>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 mt-2">
+                                        <label for="shipping_cost" class="form-label"><strong>Shipping Cost:</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="text" class="form-control form-control-sm" id="shipping_cost" name="Shipping_Cost"
+                                                   value="{{ number_format($rfqVendor->Shipping_Cost ?? 0, 0, ',', '.') }}"
+                                                   oninput="formatShippingCost(this); calculate()" readonly>
+                                        </div>
+                                    </div>
+
+                                  <!-- Grand Total -->
+                                    <div class="col-md-12">
+                                        <label for="grand_total" class="form-label"><strong>Grand Total:</strong></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="text" class="form-control form-control-sm" id="grand_total" name="Grand_Total" readonly>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>                    
+                            <!-- Submit Button -->
+                            <div class="text-end pb-2" style="padding-right: 10px">
+                                <button type="submit" id="submitBtn" class="btn btn-primary">Submit</button>
+                            </div>
+                        </div>
+                    </form>
